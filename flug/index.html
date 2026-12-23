@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Flugzeugspiel</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%235fb4f0'/%3E%3Cpath d='M8 36l40-14c5-2 9 1 8 4s-4 4-8 5l-12 3-10 14h-6l5-12-9 2-4 5h-4l2-7z' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+  html, body { height: 100%; margin: 0; }
+  body { display: grid; place-items: center; font: 20px/1.4 ui-rounded, -apple-system, "Segoe UI", Roboto, sans-serif; color: #12263a;
+    background: linear-gradient(180deg, #5fb4f0, #a9dcff 55%, #fff1d6); text-align: center; padding: 24px; box-sizing: border-box; }
+  .karte { background: rgba(255, 255, 255, .9); border-radius: 22px; padding: 28px 24px; max-width: 340px; box-shadow: 0 10px 30px rgba(20, 60, 110, .18); }
+  .bild { font-size: 56px; }
+  button { margin-top: 16px; min-height: 52px; padding: 0 24px; border: 0; border-radius: 999px; font: inherit; font-weight: 700; color: #fff; background: #1273de; }
+</style>
+</head>
+<body>
+<div class="karte"><div class="bild">✈️</div><p id="text">Einen Moment …</p><button id="neu" hidden>Nochmal versuchen</button></div>
+<script>
+// Fester Link für Schilder und NFC-Aufkleber: leitet zum laufenden Spiel weiter.
+// Die Adresse des Spiels steht in ziel.json und wird beim Start des Spiels neu gesetzt.
+(function () {
+  var text = document.getElementById('text'), neu = document.getElementById('neu');
+  neu.onclick = function () { location.reload(); };
+  function aus(t) { text.textContent = t; neu.hidden = false; }
+  fetch('ziel.json?x=' + Date.now(), { cache: 'no-store' })
+    .then(function (r) { if (!r.ok) throw 0; return r.json(); })
+    .then(function (d) {
+      if (!d || !/^https:\/\/[a-z0-9.-]+$/.test(d.ziel || '')) return aus('Gerade läuft kein Spiel.');
+      location.replace(d.ziel + '/' + location.search);
+    })
+    .catch(function () { aus('Kein Netz. Geh ein paar Schritte und versuch es nochmal.'); });
+})();
+</script>
+</body>
+</html>
